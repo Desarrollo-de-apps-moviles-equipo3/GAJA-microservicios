@@ -27,6 +27,7 @@ Roles: `Cadete`, `Oficial`, `Oficial de semana`, `Institución externa`, `Admini
 | GET | `/por-correo?email=` | Perfil de la persona con ese correo (la app lo usa con el correo de la sesión) |
 | GET | `/{id}` | Un perfil |
 | PUT | `/{id}` | Edita nombre, teléfono, institución y notificaciones |
+| PATCH | `/{id}/preferencias` | Guarda las cuatro preferencias de notificación del perfil con `notifReservas`, `notifAlertas`, `notifCorreo` y `notifRecordatorios` (booleanos). Requiere el JWT de la cuenta o de un administrador. |
 | PATCH | `/{id}/password` | Cambia la contraseña (pide la actual) |
 | PATCH | `/{id}/aprobar` | Aprueba un perfil pendiente. Envía `{"rol":"Oficial"}` para asignar un rol. Si omites el cuerpo, conserva el rol solicitado. Un perfil aprobado como `Institución externa` debe tener una institución registrada. |
 | PATCH | `/{id}/rechazar` | Rechaza un perfil pendiente. Requiere `{"motivo":"Datos incompletos"}` y devuelve `motivoRechazo`. |

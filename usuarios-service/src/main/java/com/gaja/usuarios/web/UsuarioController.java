@@ -158,6 +158,13 @@ public class UsuarioController {
         return service.actualizar(id, req);
     }
 
+    @PatchMapping("/{id}/preferencias")
+    public UsuarioResponse actualizarPreferencias(@PathVariable Long id,
+                                                   @Valid @RequestBody PreferenciasRequest req) {
+        AuthContext.exigirMismoIdOAdmin(id);
+        return service.actualizarPreferencias(id, req);
+    }
+
     @PatchMapping("/{id}/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cambiarPassword(@PathVariable Long id, @Valid @RequestBody CambiarPasswordRequest req) {

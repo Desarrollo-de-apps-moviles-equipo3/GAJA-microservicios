@@ -2,8 +2,10 @@ package com.gaja.usuarios.model;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import org.hibernate.annotations.DynamicUpdate;
 
 @Entity
+@DynamicUpdate
 @Table(name = "usuario")
 public class Usuario {
 
@@ -43,6 +45,12 @@ public class Usuario {
     @Column(name = "notif_alertas", nullable = false)
     private boolean notifAlertas = true;
 
+    @Column(name = "notif_correo")
+    private Boolean notifCorreo;
+
+    @Column(name = "notif_recordatorios")
+    private Boolean notifRecordatorios;
+
     @Column(name = "creado_en", nullable = false)
     private Instant creadoEn = Instant.now();
 
@@ -79,6 +87,10 @@ public class Usuario {
     public void setNotifReservas(boolean notifReservas) { this.notifReservas = notifReservas; }
     public boolean isNotifAlertas() { return notifAlertas; }
     public void setNotifAlertas(boolean notifAlertas) { this.notifAlertas = notifAlertas; }
+    public boolean isNotifCorreo() { return !Boolean.FALSE.equals(notifCorreo); }
+    public void setNotifCorreo(boolean notifCorreo) { this.notifCorreo = notifCorreo; }
+    public boolean isNotifRecordatorios() { return !Boolean.FALSE.equals(notifRecordatorios); }
+    public void setNotifRecordatorios(boolean notifRecordatorios) { this.notifRecordatorios = notifRecordatorios; }
     public Instant getCreadoEn() { return creadoEn; }
     public void setCreadoEn(Instant creadoEn) { this.creadoEn = creadoEn; }
 }

@@ -267,6 +267,29 @@ class UsuarioApiTest {
     }
 
     @Test
+    void guardarPreferenciasPersisteSinModificarLosDatosPersonales() throws Exception {
+        long id = registrar(correoNuevo());
+        String ruta = "/api/usuarios/" + id;
+
+        mvc.perform(get(ruta))
+                .andExpect(jsonPath("$.notifCorreo", is(true)))
+                .andExpect(jsonPath("$.notifRecordatorios", is(true)));
+        enviar(patch(ruta + "/preferencias"), "{\"notifCorreo\":false}")
+                .andExpect(status().isBadRequest());
+
+        enviar(patch(ruta + "/preferencias"), """
+                {"notifReservas":false,"notifAlertas":true,"notifCorreo":false,"notifRecordatorios":false}
+                """).andExpect(status().isOk());
+
+        mvc.perform(get(ruta))
+                .andExpect(jsonPath("$.nombre", is("Persona de Prueba")))
+                .andExpect(jsonPath("$.notifReservas", is(false)))
+                .andExpect(jsonPath("$.notifAlertas", is(true)))
+                .andExpect(jsonPath("$.notifCorreo", is(false)))
+                .andExpect(jsonPath("$.notifRecordatorios", is(false)));
+    }
+
+    @Test
     void cambiarLaContrasenaExigeLaActualYLaNuevaServiraParaEntrar() throws Exception {
         String email = correoNuevo();
         long id = registrar(email);

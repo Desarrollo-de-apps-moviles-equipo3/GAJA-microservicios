@@ -139,6 +139,16 @@ public class UsuarioService {
     }
 
     @Transactional
+    public UsuarioResponse actualizarPreferencias(Long id, PreferenciasRequest req) {
+        Usuario u = buscar(id);
+        u.setNotifReservas(req.notifReservas());
+        u.setNotifAlertas(req.notifAlertas());
+        u.setNotifCorreo(req.notifCorreo());
+        u.setNotifRecordatorios(req.notifRecordatorios());
+        return UsuarioResponse.of(usuarios.save(u));
+    }
+
+    @Transactional
     public void cambiarPassword(Long id, CambiarPasswordRequest req) {
         Usuario u = buscar(id);
         if (!encoder.matches(req.actual(), u.getPasswordHash())) {

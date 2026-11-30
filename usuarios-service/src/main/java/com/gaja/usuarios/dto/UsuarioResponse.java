@@ -15,11 +15,13 @@ public record UsuarioResponse(
         String motivoDesactivacion,
         boolean notifReservas,
         boolean notifAlertas,
+        boolean notifCorreo,
+        boolean notifRecordatorios,
         String creadoEn) {
 
     public static UsuarioResponse of(Usuario u) {
         return new UsuarioResponse(u.getId(), u.getEmail(), u.getNombre(), u.getRol(), u.getEstado().name(),
                 u.getTelefono(), u.getInstitucion(), u.getMotivoRechazo(), u.getMotivoDesactivacion(),
-                u.isNotifReservas(), u.isNotifAlertas(), u.getCreadoEn().toString());
+                u.isNotifReservas(), u.isNotifAlertas(), u.isNotifCorreo(), u.isNotifRecordatorios(), u.getCreadoEn().toString());
     }
 }
