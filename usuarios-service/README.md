@@ -53,3 +53,18 @@ Los errores salen como `{"error": "mensaje"}`. Las contraseñas se guardan con h
 | externo.nuevo@gaja.cl | Institución externa | PENDIENTE |
 | cadete.rechazado@gaja.cl | Cadete | RECHAZADO |
 | oficial.baja@gaja.cl | Oficial | DESACTIVADO |
+
+
+## Solicitudes de soporte
+
+Todas las rutas de soporte requieren el JWT de la sesión. La cuenta que crea una solicitud se toma del token.
+
+| Método y ruta | Acceso y resultado |
+| --- | --- |
+| `POST /api/soporte` | Crea una solicitud `NUEVA`. Recibe `{"asunto":"Actualizar mi perfil","categoria":"Mi cuenta","descripcion":"Necesito ayuda"}`. |
+| `GET /api/soporte/mias` | Devuelve las solicitudes de la cuenta del token, incluida la respuesta del administrador. |
+| `GET /api/soporte` | El administrador lista las solicitudes. |
+| `PATCH /api/soporte/{id}/respuesta` | El administrador guarda `{"respuesta":"Mensaje para el usuario"}` y la solicitud pasa a `EN_REVISION`. |
+| `PATCH /api/soporte/{id}/resolver` | El administrador cierra una solicitud que ya tiene respuesta. |
+
+La respuesta contiene `id`, `correo`, `asunto`, `categoria`, `descripcion`, `reservaId`, `estado`, `respuesta` y `creadaEn`. Las categorías son Reservas, Mi cuenta, Notificaciones, Una cancha o espacio y Otro. `reservaId` es una referencia opcional indicada por la cuenta solicitante. Una solicitud resuelta conserva su última respuesta.
