@@ -100,11 +100,16 @@ class UsuarioApiTest {
 
         login(email, "abcde", "Cadete").andExpect(status().isForbidden());
 
-        mvc.perform(patch("/api/usuarios/" + id + "/aprobar"))
+        var aprobar = "/api/usuarios/" + id + "/aprobar";
+        enviar(patch(aprobar), "{\"rol\":\"Rol inexistente\"}").andExpect(status().isBadRequest());
+        enviar(patch(aprobar), "{\"rol\":\"Institución externa\"}").andExpect(status().isBadRequest());
+        enviar(patch(aprobar), "{\"rol\":\"Oficial\"}")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.estado", is("APROBADO")));
+                .andExpect(jsonPath("$.estado", is("APROBADO")))
+                .andExpect(jsonPath("$.rol", is("Oficial")));
 
-        login(email, "abcde", "Cadete").andExpect(status().isOk());
+        login(email, "abcde", "Cadete").andExpect(status().isOk())
+                .andExpect(jsonPath("$.rol", is("Oficial")));
     }
 
     @Test
@@ -162,14 +167,22 @@ class UsuarioApiTest {
     void desactivarYActivarSoloEnElEstadoCorrecto() throws Exception {
         long id = registrar(correoNuevo());
 
-        mvc.perform(patch("/api/usuarios/" + id + "/desactivar")).andExpect(status().isConflict());
+        var desactivar = "/api/usuarios/" + id + "/desactivar";
+        String motivo = "{\"motivo\":\"  Cambio de autorización  \"}";
+        enviar(patch(desactivar), motivo).andExpect(status().isConflict());
         mvc.perform(patch("/api/usuarios/" + id + "/aprobar")).andExpect(status().isOk());
-        mvc.perform(patch("/api/usuarios/" + id + "/desactivar"))
+        mvc.perform(patch(desactivar)).andExpect(status().isBadRequest());
+        enviar(patch(desactivar), "{\"motivo\":\"   \"}").andExpect(status().isBadRequest());
+        enviar(patch(desactivar), motivo)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.estado", is("DESACTIVADO")));
+                .andExpect(jsonPath("$.estado", is("DESACTIVADO")))
+                .andExpect(jsonPath("$.motivoDesactivacion", is("Cambio de autorización")));
+        mvc.perform(get("/api/usuarios/" + id))
+                .andExpect(jsonPath("$.motivoDesactivacion", is("Cambio de autorización")));
         mvc.perform(patch("/api/usuarios/" + id + "/activar"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.estado", is("APROBADO")));
+                .andExpect(jsonPath("$.estado", is("APROBADO")))
+                .andExpect(jsonPath("$.motivoDesactivacion").doesNotExist());
         mvc.perform(patch("/api/usuarios/" + id + "/activar")).andExpect(status().isConflict());
     }
 
@@ -228,9 +241,10 @@ class UsuarioApiTest {
                 .andExpect(jsonPath("$.estado", is("PENDIENTE")))
                 .andExpect(jsonPath("$.institucion", is("Club Deportivo")));
 
-        mvc.perform(get("/api/usuarios/por-correo").param("email", email))
+        mvc.perform(get("/api/usuarios").param("estado", "PENDIENTE").param("rol", "Institución externa"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.institucion", is("Club Deportivo")));
+                .andExpect(jsonPath("$[?(@.email == '%s')].institucion".formatted(email),
+                        contains("Club Deportivo")));
     }
 
     // ---------- Perfil del usuario ----------

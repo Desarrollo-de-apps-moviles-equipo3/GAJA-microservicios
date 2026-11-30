@@ -34,6 +34,9 @@ public class Usuario {
     @Column(name = "motivo_rechazo")
     private String motivoRechazo;
 
+    @Column(name = "motivo_desactivacion", length = 200)
+    private String motivoDesactivacion;
+
     @Column(name = "notif_reservas", nullable = false)
     private boolean notifReservas = true;
 
@@ -61,6 +64,7 @@ public class Usuario {
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
     public String getRol() { return rol; }
+    public void setRol(String rol) { this.rol = rol; }
     public EstadoUsuario getEstado() { return estado; }
     public void setEstado(EstadoUsuario estado) { this.estado = estado; }
     public String getTelefono() { return telefono; }
@@ -69,6 +73,8 @@ public class Usuario {
     public void setInstitucion(String institucion) { this.institucion = institucion; }
     public String getMotivoRechazo() { return motivoRechazo; }
     public void setMotivoRechazo(String motivoRechazo) { this.motivoRechazo = motivoRechazo; }
+    public String getMotivoDesactivacion() { return motivoDesactivacion; }
+    public void setMotivoDesactivacion(String motivoDesactivacion) { this.motivoDesactivacion = motivoDesactivacion; }
     public boolean isNotifReservas() { return notifReservas; }
     public void setNotifReservas(boolean notifReservas) { this.notifReservas = notifReservas; }
     public boolean isNotifAlertas() { return notifAlertas; }

@@ -192,7 +192,9 @@ class SeguridadAvanzadaApiTest {
                 mvc.perform(get("/api/usuarios/por-correo").param("email", email).header("Authorization", token))
                         .andReturn().getResponse().getContentAsString(), "$.id").toString();
 
-        mvc.perform(patch("/api/usuarios/" + id + "/desactivar").header("Authorization", admin()))
+        mvc.perform(patch("/api/usuarios/" + id + "/desactivar").header("Authorization", admin())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\":\"Cambio de autorización\"}"))
                 .andExpect(status().isOk());
 
         mvc.perform(get("/api/usuarios/por-correo").param("email", email).header("Authorization", token))
@@ -291,7 +293,9 @@ class SeguridadAvanzadaApiTest {
         String id = JsonPath.read(
                 mvc.perform(get("/api/usuarios/por-correo").param("email", email).header("Authorization", admin()))
                         .andReturn().getResponse().getContentAsString(), "$.id").toString();
-        mvc.perform(patch("/api/usuarios/" + id + "/desactivar").header("Authorization", admin()))
+        mvc.perform(patch("/api/usuarios/" + id + "/desactivar").header("Authorization", admin())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\":\"Cambio de autorización\"}"))
                 .andExpect(status().isOk());
 
         mvc.perform(get("/api/auditoria").param("accion", "USUARIO_DESACTIVADO").header("Authorization", admin()))

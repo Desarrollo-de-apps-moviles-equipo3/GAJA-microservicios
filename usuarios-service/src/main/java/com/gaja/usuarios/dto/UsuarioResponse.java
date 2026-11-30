@@ -12,13 +12,14 @@ public record UsuarioResponse(
         String telefono,
         String institucion,
         String motivoRechazo,
+        String motivoDesactivacion,
         boolean notifReservas,
         boolean notifAlertas,
         String creadoEn) {
 
     public static UsuarioResponse of(Usuario u) {
         return new UsuarioResponse(u.getId(), u.getEmail(), u.getNombre(), u.getRol(), u.getEstado().name(),
-                u.getTelefono(), u.getInstitucion(), u.getMotivoRechazo(), u.isNotifReservas(),
-                u.isNotifAlertas(), u.getCreadoEn().toString());
+                u.getTelefono(), u.getInstitucion(), u.getMotivoRechazo(), u.getMotivoDesactivacion(),
+                u.isNotifReservas(), u.isNotifAlertas(), u.getCreadoEn().toString());
     }
 }

@@ -23,12 +23,15 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarios;
     private final SesionRepository sesiones;
+    private final SesionService gestionSesiones;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
 
-    public UsuarioService(UsuarioRepository usuarios, SesionRepository sesiones, PasswordEncoder encoder, JwtService jwt) {
+    public UsuarioService(UsuarioRepository usuarios, SesionRepository sesiones, SesionService gestionSesiones,
+                          PasswordEncoder encoder, JwtService jwt) {
         this.usuarios = usuarios;
         this.sesiones = sesiones;
+        this.gestionSesiones = gestionSesiones;
         this.encoder = encoder;
         this.jwt = jwt;
     }
@@ -77,13 +80,8 @@ public class UsuarioService {
     }
 
     private UsuarioResponse crear(RegistroRequest req, EstadoUsuario estado) {
-        if (!ROLES.contains(req.rol())) {
-            throw new IllegalArgumentException("Rol no válido");
-        }
         String institucion = limpio(req.institucion());
-        if (EXTERNO.equals(req.rol()) && institucion == null) {
-            throw new IllegalArgumentException("Indica el nombre de la institución externa");
-        }
+        validarRolEInstitucion(req.rol(), institucion);
         String email = req.email().trim().toLowerCase();
         if (usuarios.existsByEmailIgnoreCase(email)) {
             throw new ConflictException("Ya existe un usuario con ese correo");
@@ -160,9 +158,12 @@ public class UsuarioService {
     // ---------- Cambios de estado (los hace el administrador) ----------
 
     @Transactional
-    public UsuarioResponse aprobar(Long id) {
+    public UsuarioResponse aprobar(Long id, String rol) {
         Usuario u = buscar(id);
         exigir(u, EstadoUsuario.PENDIENTE, "Solo se puede aprobar un perfil pendiente");
+        String rolFinal = rol == null ? u.getRol() : rol.trim();
+        validarRolEInstitucion(rolFinal, limpio(u.getInstitucion()));
+        u.setRol(rolFinal);
         u.setEstado(EstadoUsuario.APROBADO);
         u.setMotivoRechazo(null);
         return UsuarioResponse.of(usuarios.save(u));
@@ -178,10 +179,12 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioResponse desactivar(Long id) {
+    public UsuarioResponse desactivar(Long id, String motivo) {
         Usuario u = buscar(id);
         exigir(u, EstadoUsuario.APROBADO, "Solo se puede desactivar un perfil aprobado");
         u.setEstado(EstadoUsuario.DESACTIVADO);
+        u.setMotivoDesactivacion(motivo.trim());
+        gestionSesiones.revocarTodas(id);
         return UsuarioResponse.of(usuarios.save(u));
     }
 
@@ -190,6 +193,7 @@ public class UsuarioService {
         Usuario u = buscar(id);
         exigir(u, EstadoUsuario.DESACTIVADO, "Solo se puede activar un perfil desactivado");
         u.setEstado(EstadoUsuario.APROBADO);
+        u.setMotivoDesactivacion(null);
         return UsuarioResponse.of(usuarios.save(u));
     }
 
@@ -201,6 +205,15 @@ public class UsuarioService {
 
     private void exigir(Usuario u, EstadoUsuario esperado, String mensaje) {
         if (u.getEstado() != esperado) throw new ConflictException(mensaje);
+    }
+
+    private void validarRolEInstitucion(String rol, String institucion) {
+        if (!ROLES.contains(rol)) {
+            throw new IllegalArgumentException("Rol no válido");
+        }
+        if (EXTERNO.equals(rol) && institucion == null) {
+            throw new IllegalArgumentException("Indica el nombre de la institución externa");
+        }
     }
 
     private EstadoUsuario parseEstado(String texto) {

@@ -12,7 +12,7 @@ Pruebas (no usan Supabase, corren sobre H2): `mvn test`.
 
 ## Perfiles y estados
 
-Un perfil nace `PENDIENTE` (registro público) o `APROBADO` (lo crea el administrador). El administrador puede aprobar o rechazar (con motivo) un pendiente, y desactivar o activar uno aprobado. Solo un perfil `APROBADO` puede iniciar sesión.
+Un perfil nace `PENDIENTE` (registro público) o `APROBADO` (lo crea el administrador). El administrador puede aprobar un perfil pendiente con el rol que elija o rechazarlo con un motivo. También puede desactivar un perfil aprobado con un motivo y reactivar un perfil desactivado. Solo un perfil `APROBADO` puede iniciar sesión.
 
 Roles: `Cadete`, `Oficial`, `Oficial de semana`, `Institución externa`, `Administrador`. El registro público no permite crear administradores.
 
@@ -20,17 +20,22 @@ Roles: `Cadete`, `Oficial`, `Oficial de semana`, `Institución externa`, `Admini
 
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
-| POST | `/login` | Valida correo, contraseña y rol. 401 si no coinciden; 403 si el perfil está pendiente, rechazado o desactivado. Guarda la sesión |
-| POST | `/registro` | Registro público, queda `PENDIENTE` |
+| POST | `/login` | Valida correo y contraseña, registra la sesión y devuelve el JWT con el rol de la cuenta. Responde 401 si las credenciales no coinciden y 403 si el perfil está pendiente, rechazado o desactivado. |
+| POST | `/registro` | Registro público, devuelve 201 y un perfil `PENDIENTE`. Envía `email`, `password`, `nombre` y `rol`. `telefono` es opcional. `institucion` es obligatorio para `Institución externa`. |
 | POST | `/` | El administrador crea un usuario, queda `APROBADO` |
 | GET | `/?estado=&rol=` | Lista, con filtros opcionales |
 | GET | `/por-correo?email=` | Perfil de la persona con ese correo (la app lo usa con el correo de la sesión) |
 | GET | `/{id}` | Un perfil |
 | PUT | `/{id}` | Edita nombre, teléfono, institución y notificaciones |
 | PATCH | `/{id}/password` | Cambia la contraseña (pide la actual) |
-| PATCH | `/{id}/aprobar` · `/rechazar` · `/desactivar` · `/activar` | Cambios de estado (`rechazar` recibe `{"motivo": "..."}`) |
+| PATCH | `/{id}/aprobar` | Aprueba un perfil pendiente. Envía `{"rol":"Oficial"}` para asignar un rol. Si omites el cuerpo, conserva el rol solicitado. Un perfil aprobado como `Institución externa` debe tener una institución registrada. |
+| PATCH | `/{id}/rechazar` | Rechaza un perfil pendiente. Requiere `{"motivo":"Datos incompletos"}` y devuelve `motivoRechazo`. |
+| PATCH | `/{id}/desactivar` | Desactiva un perfil aprobado. Requiere `{"motivo":"Cambio de autorización"}`, devuelve `motivoDesactivacion` y revoca las sesiones del usuario en este servicio. |
+| PATCH | `/{id}/activar` | Reactiva un perfil desactivado y limpia `motivoDesactivacion`. |
 | GET | `/{id}/sesiones` | Registro de sesiones, la más reciente primero |
 | DELETE | `/{id}` | Elimina el usuario y sus sesiones |
+
+Para A4, envía el JWT de un administrador como `Authorization: Bearer <token>` al listar o gestionar perfiles. Usa `GET /api/usuarios?estado=PENDIENTE` para las solicitudes y `GET /api/usuarios?rol=Instituci%C3%B3n%20externa` para los perfiles externos. Puedes combinar ambos filtros. Los motivos admiten de 1 a 200 caracteres y deben contener texto. Una transición incompatible con el estado actual devuelve 409.
 
 Los errores salen como `{"error": "mensaje"}`. Las contraseñas se guardan con hash BCrypt y nunca se devuelven.
 

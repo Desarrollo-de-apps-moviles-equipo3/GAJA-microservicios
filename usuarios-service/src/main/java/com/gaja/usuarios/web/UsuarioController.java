@@ -168,9 +168,10 @@ public class UsuarioController {
 
     @RequiereAdmin
     @PatchMapping("/{id}/aprobar")
-    public UsuarioResponse aprobar(@PathVariable Long id) {
-        UsuarioResponse r = service.aprobar(id);
-        auditar("USUARIO_APROBADO", "id=" + id);
+    public UsuarioResponse aprobar(@PathVariable Long id,
+                                    @Valid @RequestBody(required = false) AprobarRequest req) {
+        UsuarioResponse r = service.aprobar(id, req == null ? null : req.rol());
+        auditar("USUARIO_APROBADO", "id=" + id + " rol=" + r.rol());
         return r;
     }
 
@@ -184,9 +185,8 @@ public class UsuarioController {
 
     @RequiereAdmin
     @PatchMapping("/{id}/desactivar")
-    public UsuarioResponse desactivar(@PathVariable Long id) {
-        UsuarioResponse r = service.desactivar(id);
-        sesiones.revocarTodas(id);
+    public UsuarioResponse desactivar(@PathVariable Long id, @Valid @RequestBody DesactivarRequest req) {
+        UsuarioResponse r = service.desactivar(id, req.motivo());
         auditar("USUARIO_DESACTIVADO", "id=" + id);
         return r;
     }

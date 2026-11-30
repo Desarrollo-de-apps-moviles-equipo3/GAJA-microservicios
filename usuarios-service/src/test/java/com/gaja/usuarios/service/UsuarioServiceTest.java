@@ -40,13 +40,16 @@ class UsuarioServiceTest {
     @Mock
     SesionRepository sesiones;
 
+    @Mock
+    SesionService gestionSesiones;
+
     PasswordEncoder encoder = new BCryptPasswordEncoder(4);
     JwtService jwt = new JwtService("clave-solo-para-pruebas-0123456789-abcdefghij", 1);
     UsuarioService service;
 
     @BeforeEach
     void preparar() {
-        service = new UsuarioService(usuarios, sesiones, encoder, jwt);
+        service = new UsuarioService(usuarios, sesiones, gestionSesiones, encoder, jwt);
         when(usuarios.save(any(Usuario.class))).thenAnswer(i -> i.getArgument(0));
         when(usuarios.existsByEmailIgnoreCase(any())).thenReturn(false);
     }
@@ -307,7 +310,7 @@ class UsuarioServiceTest {
     void aprobar_un_pendiente_lo_aprueba() {
         usuario(2, "nuevo@gaja.cl", "Cadete", EstadoUsuario.PENDIENTE);
 
-        assertEquals("APROBADO", service.aprobar(2L).estado());
+        assertEquals("APROBADO", service.aprobar(2L, null).estado());
     }
 
     @Test
@@ -315,8 +318,8 @@ class UsuarioServiceTest {
         usuario(1, "cadete@gaja.cl", "Cadete", EstadoUsuario.APROBADO);
         usuario(4, "baja@gaja.cl", "Oficial", EstadoUsuario.DESACTIVADO);
 
-        assertThrows(ConflictException.class, () -> service.aprobar(1L));
-        assertThrows(ConflictException.class, () -> service.aprobar(4L));
+        assertThrows(ConflictException.class, () -> service.aprobar(1L, null));
+        assertThrows(ConflictException.class, () -> service.aprobar(4L, null));
     }
 
     @Test
@@ -342,9 +345,9 @@ class UsuarioServiceTest {
         usuario(2, "nuevo@gaja.cl", "Cadete", EstadoUsuario.PENDIENTE);
         usuario(4, "baja@gaja.cl", "Oficial", EstadoUsuario.DESACTIVADO);
 
-        assertEquals("DESACTIVADO", service.desactivar(1L).estado());
+        assertEquals("DESACTIVADO", service.desactivar(1L, "Cambio de autorización").estado());
         assertEquals("APROBADO", service.activar(4L).estado());
-        assertThrows(ConflictException.class, () -> service.desactivar(2L));
+        assertThrows(ConflictException.class, () -> service.desactivar(2L, "Cambio de autorización"));
         assertThrows(ConflictException.class, () -> service.activar(2L));
     }
 }
