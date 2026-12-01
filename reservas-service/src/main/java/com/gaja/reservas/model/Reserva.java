@@ -30,6 +30,18 @@ public class Reserva {
     @Column(name = "motivo_rechazo", length = 200)
     private String motivoRechazo;
 
+    @Column(name = "afectada_por_bloqueo", nullable = false, columnDefinition = "boolean default false")
+    private boolean afectadaPorBloqueo = false;
+
+    @Column(name = "motivo_bloqueo", length = 200)
+    private String motivoBloqueo;
+
+    @Column(name = "recordatorio_alerta_enviado", nullable = false, columnDefinition = "boolean default false")
+    private boolean recordatorioAlertaEnviado = false;
+
+    @Column(name = "recordatorio_correo_enviado", nullable = false, columnDefinition = "boolean default false")
+    private boolean recordatorioCorreoEnviado = false;
+
     /** Oculta la reserva solo en la lista de su dueño; el administrador conserva el historial. */
     @Column(name = "oculta_para_usuario", nullable = false, columnDefinition = "boolean default false")
     private boolean ocultaParaUsuario = false;
@@ -101,6 +113,38 @@ public class Reserva {
 
     public void setMotivoRechazo(String motivoRechazo) {
         this.motivoRechazo = motivoRechazo;
+    }
+
+    public boolean isAfectadaPorBloqueo() {
+        return afectadaPorBloqueo;
+    }
+
+    public void setAfectadaPorBloqueo(boolean afectadaPorBloqueo) {
+        this.afectadaPorBloqueo = afectadaPorBloqueo;
+    }
+
+    public String getMotivoBloqueo() {
+        return motivoBloqueo;
+    }
+
+    public void setMotivoBloqueo(String motivoBloqueo) {
+        this.motivoBloqueo = motivoBloqueo;
+    }
+
+    public boolean isRecordatorioAlertaEnviado() {
+        return recordatorioAlertaEnviado;
+    }
+
+    public void setRecordatorioAlertaEnviado(boolean recordatorioAlertaEnviado) {
+        this.recordatorioAlertaEnviado = recordatorioAlertaEnviado;
+    }
+
+    public boolean isRecordatorioCorreoEnviado() {
+        return recordatorioCorreoEnviado;
+    }
+
+    public void setRecordatorioCorreoEnviado(boolean recordatorioCorreoEnviado) {
+        this.recordatorioCorreoEnviado = recordatorioCorreoEnviado;
     }
 
     public boolean isOcultaParaUsuario() {

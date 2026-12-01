@@ -7,11 +7,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.gaja.reservas.model.EstadoReserva;
 import com.gaja.reservas.model.Reserva;
 import com.gaja.reservas.repo.ReservaRepository;
+import com.gaja.reservas.service.BloqueosClient;
 import com.jayway.jsonpath.JsonPath;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -41,6 +43,9 @@ class ReservaApiTest {
 
     @Autowired
     ReservaRepository reservaRepository;
+
+    @MockBean
+    BloqueosClient bloqueosClient;
 
     // ---------- Ayudas ----------
 

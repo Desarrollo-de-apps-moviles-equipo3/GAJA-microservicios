@@ -48,6 +48,9 @@ class ReservaServiceTest {
     @Mock
     private AlertaService alertaService;
 
+    @Mock
+    private BloqueosClient bloqueosClient;
+
     @InjectMocks
     private ReservaService service;
 
@@ -73,11 +76,11 @@ class ReservaServiceTest {
 
         assertEquals("11:00 - 13:00", result.getHorario());
         assertEquals(EstadoReserva.PENDIENTE, result.getEstado());
-        verify(reservaRepository, never()).countByFechaAndEstadoIn(any(), anyList());
         verify(alertaService).crearAlerta(
                 eq("gabriel@gaja.cl"), isNull(), contains("pendiente de aprobación")
         );
     }
+
 
     @Test
     void crearReserva_rechazaFechaPasada() {

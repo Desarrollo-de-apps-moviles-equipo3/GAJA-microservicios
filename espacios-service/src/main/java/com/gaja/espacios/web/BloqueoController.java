@@ -22,8 +22,9 @@ public class BloqueoController {
 
     @GetMapping
     public List<BloqueoResponse> listar(
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
-        return bloqueos.listar(fecha);
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            @RequestParam(required = false) String espacioNombre) {
+        return bloqueos.listar(fecha, espacioNombre);
     }
 
     @RequiereAdmin
