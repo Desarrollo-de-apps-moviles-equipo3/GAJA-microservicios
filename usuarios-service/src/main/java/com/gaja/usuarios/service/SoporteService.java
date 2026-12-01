@@ -3,6 +3,8 @@ package com.gaja.usuarios.service;
 import com.gaja.usuarios.model.SolicitudSoporte;
 import com.gaja.usuarios.repo.SolicitudSoporteRepository;
 import com.gaja.usuarios.security.AuthUser;
+import com.gaja.usuarios.model.ContactoSoporte;
+import com.gaja.usuarios.repo.ContactoSoporteRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,9 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class SoporteService {
     private static final List<String> CATEGORIAS = List.of("Reservas", "Mi cuenta", "Notificaciones", "Una cancha o espacio", "Otro");
     private final SolicitudSoporteRepository solicitudes;
+    private final ContactoSoporteRepository contactos;
 
-    public SoporteService(SolicitudSoporteRepository solicitudes) {
+    public SoporteService(SolicitudSoporteRepository solicitudes, ContactoSoporteRepository contactos) {
         this.solicitudes = solicitudes;
+        this.contactos = contactos;
     }
 
     @Transactional
@@ -54,6 +58,19 @@ public class SoporteService {
         }
         solicitud.resolver();
         return solicitud;
+    }
+
+    @Transactional
+    public ContactoSoporte contacto() {
+        return contactos.findById(1L).orElseGet(() -> contactos.save(
+                new ContactoSoporte("reservas@escuelamilitar.cl", "+56 2 2345 6789", "Lunes a viernes · 08:00–18:00")));
+    }
+
+    @Transactional
+    public ContactoSoporte guardarContacto(String correo, String telefono, String horario) {
+        ContactoSoporte contacto = contacto();
+        contacto.actualizar(correo.trim(), telefono.trim(), horario.trim());
+        return contacto;
     }
 
     private SolicitudSoporte buscarParaActualizar(Long id) {

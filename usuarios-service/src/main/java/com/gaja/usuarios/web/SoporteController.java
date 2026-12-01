@@ -4,6 +4,8 @@ import com.gaja.usuarios.model.SolicitudSoporte;
 import com.gaja.usuarios.security.AuthContext;
 import com.gaja.usuarios.security.RequiereAdmin;
 import com.gaja.usuarios.service.SoporteService;
+import com.gaja.usuarios.model.ContactoSoporte;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
@@ -24,6 +26,17 @@ public class SoporteController {
 
     public record ResponderRequest(@NotBlank @Size(max = 500) String respuesta) {}
 
+    public record ContactoRequest(
+            @NotBlank @Email @Size(max = 120) String correo,
+            @NotBlank @Size(max = 40) String telefono,
+            @NotBlank @Size(max = 120) String horario) {}
+
+    public record ContactoResponse(String correo, String telefono, String horario) {
+        static ContactoResponse de(ContactoSoporte c) {
+            return new ContactoResponse(c.getCorreo(), c.getTelefono(), c.getHorario());
+        }
+    }
+
     public record SolicitudResponse(Long id, String correo, String asunto, String categoria, String descripcion,
                                     Long reservaId, SolicitudSoporte.Estado estado, String respuesta, Instant creadaEn) {
         static SolicitudResponse de(SolicitudSoporte solicitud) {
@@ -37,6 +50,17 @@ public class SoporteController {
 
     public SoporteController(SoporteService soporte) {
         this.soporte = soporte;
+    }
+
+    @GetMapping("/contacto")
+    public ContactoResponse contacto() {
+        return ContactoResponse.de(soporte.contacto());
+    }
+
+    @RequiereAdmin
+    @PutMapping("/contacto")
+    public ContactoResponse guardarContacto(@Valid @RequestBody ContactoRequest req) {
+        return ContactoResponse.de(soporte.guardarContacto(req.correo(), req.telefono(), req.horario()));
     }
 
     @PostMapping
