@@ -24,12 +24,24 @@ public interface ReservaRepository  extends JpaRepository<Reserva, Long> {
         List<EstadoReserva> estados
     );
 
-    Optional<Reserva> findByIdAndUsuarioEmail(Long id, String usuarioEmail);
+    List<Reserva> findByFechaBetweenAndEstadoInOrderByFechaAscHorarioAsc(
+        LocalDate desde,
+        LocalDate hasta,
+        List<EstadoReserva> estados
+    );
 
-    long countByFechaAndEstadoIn(
-            LocalDate fecha,
+    List<Reserva> findByFechaBetweenOrderByFechaAscHorarioAsc(
+            LocalDate desde,
+            LocalDate hasta
+    );
+
+    List<Reserva> findByFechaBetweenAndEstadoIn(
+            LocalDate desde,
+            LocalDate hasta,
             List<EstadoReserva> estados
     );
+
+    Optional<Reserva> findByIdAndUsuarioEmail(Long id, String usuarioEmail);
 
     boolean existsByFechaAndEspacioAndHorarioAndEstadoIn(
             LocalDate fecha,

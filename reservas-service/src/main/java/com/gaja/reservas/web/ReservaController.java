@@ -1,6 +1,7 @@
 package com.gaja.reservas.web;
 
 import com.gaja.reservas.dto.CrearReservaRequest;
+import com.gaja.reservas.dto.AgendaReservaResponse;
 import com.gaja.reservas.dto.ReglasReservaResponse;
 import com.gaja.reservas.dto.ActualizarReglasReservaRequest;
 import com.gaja.reservas.model.Reserva;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.PathVariable;
 import com.gaja.reservas.dto.ActualizarEstadoRequest;
+import com.gaja.reservas.dto.ActualizarAfectacionBloqueoRequest;
 import com.gaja.reservas.model.EstadoReserva;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -49,9 +51,10 @@ public class ReservaController {
 
     @PostMapping
     public ResponseEntity<Reserva> crear(
-            @Valid @RequestBody CrearReservaRequest request
+            @Valid @RequestBody CrearReservaRequest request,
+            @RequestHeader(value = "Authorization", required = false) String authorization
     ) {
-        Reserva reservaCreada = reservaService.crearReserva(request);
+        Reserva reservaCreada = reservaService.crearReserva(request, authorization);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -76,6 +79,14 @@ public class ReservaController {
         String espacio
     ) {
         return reservaService.listarHorariosOcupados(fecha, espacio);
+    }
+
+    @GetMapping("/agenda")
+    public List<AgendaReservaResponse> listarAgenda(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta
+    ) {
+        return reservaService.listarAgenda(desde, hasta);
     }
     
     @PatchMapping("/{id}/cancelar")
@@ -105,6 +116,18 @@ public class ReservaController {
                 id,
                 request.getEstado(),
                 request.getMotivoRechazo()
+        );
+    }
+
+    @PatchMapping("/{id}/afectacion-bloqueo")
+    public Reserva actualizarAfectacionPorBloqueo(
+            @PathVariable Long id,
+            @Valid @RequestBody ActualizarAfectacionBloqueoRequest request
+    ) {
+        return reservaService.actualizarAfectacionPorBloqueo(
+                id,
+                request.afectada(),
+                request.motivoBloqueo()
         );
     }
 

@@ -2,6 +2,7 @@ package com.gaja.reservas.service;
 
 
 import com.gaja.reservas.dto.CrearReservaRequest;
+import com.gaja.reservas.dto.AgendaReservaResponse;
 import com.gaja.reservas.dto.ReglasReservaResponse;
 import com.gaja.reservas.dto.ActualizarReglasReservaRequest;
 import com.gaja.reservas.model.EstadoReserva;
@@ -13,12 +14,14 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -32,8 +35,10 @@ public class ReservaService {
 
     private final ReservaRepository reservaRepository;
     private final ReglasReservaRepository reglasRepository;
+    private final BloqueosClient bloqueosClient;
 
     private final AlertaService alertaService;
+    private final ReservaNotificacionService notificacionService;
 
     @Transactional(readOnly = true)
     public ReglasReservaResponse obtenerReglas() {
@@ -48,18 +53,38 @@ public class ReservaService {
         return respuesta(reglasRepository.save(reglas));
     }
         
+    @Autowired
     public ReservaService(
         ReservaRepository reservaRepository,
         ReglasReservaRepository reglasRepository,
-        AlertaService alertaService
+        AlertaService alertaService,
+        BloqueosClient bloqueosClient,
+        ReservaNotificacionService notificacionService
         ) {
                 this.reservaRepository = reservaRepository;
                 this.reglasRepository = reglasRepository;
                 this.alertaService = alertaService;
+                this.bloqueosClient = bloqueosClient;
+                this.notificacionService = notificacionService;
         }
+
+    /** Constructor conservado para pruebas y usos internos previos al módulo de correo. */
+    public ReservaService(
+            ReservaRepository reservaRepository,
+            ReglasReservaRepository reglasRepository,
+            AlertaService alertaService,
+            BloqueosClient bloqueosClient
+    ) {
+        this(reservaRepository, reglasRepository, alertaService, bloqueosClient, null);
+    }
 
     @Transactional
     public Reserva crearReserva(CrearReservaRequest request) {
+        return crearReserva(request, null);
+    }
+
+    @Transactional
+    public Reserva crearReserva(CrearReservaRequest request, String authorization) {
         LocalDate hoy = LocalDate.now(ZoneId.of("America/Santiago"));
         ReglasReserva reglas = reglasActuales();
         LocalDate ultimaFechaPermitida = hoy.plusDays(reglas.getMaxDiasAdelante());
@@ -95,6 +120,15 @@ public class ReservaService {
             throw new IllegalStateException("Ese horario ya está ocupado");
         }
 
+        List<String> horariosBloqueados = bloqueosClient.horariosBloqueados(
+                request.getFecha(), request.getEspacio().trim(), authorization);
+        boolean bloqueado = horariosBloqueados.stream()
+                .map(this::parsearHorario)
+                .anyMatch(solicitado::seCruza);
+        if (bloqueado) {
+            throw new IllegalStateException("Ese horario está bloqueado");
+        }
+
         Reserva reserva = new Reserva();
         reserva.setUsuarioEmail(request.getUsuarioEmail().trim());
         reserva.setEspacio(request.getEspacio().trim());
@@ -111,6 +145,9 @@ public class ReservaService {
                 guardada.getId(),
         "Recibimos tu solicitud para " + guardada.getEspacio() + ". Está pendiente de aprobación."
         );
+        if (notificacionService != null) {
+            notificacionService.nuevaSolicitudParaAdministracion(guardada);
+        }
 
         return guardada;
         
@@ -170,6 +207,23 @@ public class ReservaService {
     @Transactional(readOnly = true)
     public List<Reserva> listarPorFecha(LocalDate fecha) {
         return reservaRepository.findByFechaOrderByHorarioAsc(fecha);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AgendaReservaResponse> listarAgenda(LocalDate desde, LocalDate hasta) {
+        if (desde.isAfter(hasta)) {
+            throw new IllegalArgumentException("El inicio del período debe ser anterior al término");
+        }
+        // Una cuadrícula mensual puede incluir hasta 42 celdas (seis semanas completas).
+        if (ChronoUnit.DAYS.between(desde, hasta) > 41) {
+            throw new IllegalArgumentException("El calendario puede consultar hasta 42 días por solicitud");
+        }
+        return reservaRepository
+                .findByFechaBetweenAndEstadoInOrderByFechaAscHorarioAsc(desde, hasta, ESTADOS_ACTIVOS)
+                .stream()
+                .map(reserva -> new AgendaReservaResponse(
+                        reserva.getEspacio(), reserva.getFecha(), reserva.getHorario()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -253,6 +307,8 @@ public class ReservaService {
     }
 
         reserva.setEstado(EstadoReserva.CANCELADA);
+        reserva.setAfectadaPorBloqueo(false);
+        reserva.setMotivoBloqueo(null);
 
         Reserva guardada = reservaRepository.save(reserva);
 
@@ -290,6 +346,8 @@ public class ReservaService {
     }
 
     if (nuevoEstado == EstadoReserva.RECHAZADA) {
+        reserva.setAfectadaPorBloqueo(false);
+        reserva.setMotivoBloqueo(null);
         if (motivoRechazo == null || motivoRechazo.isBlank()) {
             throw new IllegalArgumentException("Indica el motivo del rechazo");
         }
@@ -311,11 +369,51 @@ public class ReservaService {
                         guardada.getId(),
                         mensaje
         );
+        if (notificacionService != null) {
+            notificacionService.cambioEstadoParaUsuario(guardada, mensaje);
+        }
 
         return guardada;
 
 
 
+    }
+
+    @Transactional
+    public Reserva actualizarAfectacionPorBloqueo(Long id, boolean afectada, String motivoBloqueo) {
+        Reserva reserva = reservaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No encontramos esa reserva"
+                ));
+
+        if (!ESTADOS_ACTIVOS.contains(reserva.getEstado())) {
+            throw new IllegalStateException("Solo las reservas activas pueden verse afectadas por un bloqueo");
+        }
+
+        boolean nuevaAfectacion = afectada && !reserva.isAfectadaPorBloqueo();
+        reserva.setAfectadaPorBloqueo(afectada);
+        reserva.setMotivoBloqueo(afectada && motivoBloqueo != null && !motivoBloqueo.isBlank()
+                ? motivoBloqueo.trim()
+                : null);
+        Reserva guardada = reservaRepository.save(reserva);
+
+        if (nuevaAfectacion) {
+            String detalle = guardada.getMotivoBloqueo() == null
+                    ? ""
+                    : " Motivo: " + guardada.getMotivoBloqueo() + ".";
+            alertaService.crearAlerta(
+                    guardada.getUsuarioEmail(),
+                    guardada.getId(),
+                    "Tu reserva para " + guardada.getEspacio()
+                            + " el " + guardada.getFecha()
+                            + " de " + guardada.getHorario()
+                            + " está afectada por un bloqueo de agenda." + detalle
+                            + " Revisa la notificación y contacta a administración."
+            );
+        }
+
+        return guardada;
     }
 
     

@@ -29,6 +29,19 @@ public class BloqueoService {
     }
 
     @Transactional(readOnly = true)
+    public List<BloqueoResponse> listar(LocalDate fecha, String espacioNombre) {
+        if (espacioNombre == null || espacioNombre.isBlank()) {
+            return listar(fecha);
+        }
+        Espacio espacio = espacios.findByNombreIgnoreCase(espacioNombre.trim())
+                .orElseThrow(() -> new NotFoundException("No existe el espacio " + espacioNombre));
+        List<Bloqueo> lista = fecha == null
+                ? bloqueos.findByEspacio(espacio)
+                : bloqueos.findByEspacioAndFecha(espacio, fecha);
+        return lista.stream().map(BloqueoResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<BloqueoResponse> listarPorEspacio(String espacioId, LocalDate fecha) {
         Espacio e = buscarEspacio(espacioId);
         List<Bloqueo> lista = fecha == null ? bloqueos.findByEspacio(e) : bloqueos.findByEspacioAndFecha(e, fecha);
