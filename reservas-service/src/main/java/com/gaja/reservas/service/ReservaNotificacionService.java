@@ -1,9 +1,11 @@
 package com.gaja.reservas.service;
 
 import com.gaja.reservas.model.Reserva;
+import com.gaja.reservas.model.TipoPushReserva;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 
@@ -55,12 +57,13 @@ public class ReservaNotificacionService {
         correoService.enviar(reserva.getUsuarioEmail(), asunto, mensaje);
     }
 
-    public void recordatorioParaUsuario(Reserva reserva) {
+    public void recordatorioParaUsuario(Reserva reserva, Instant inicio) {
         String mensaje = "Te recordamos que tienes una reserva para " + reserva.getEspacio()
                 + " el " + reserva.getFecha() + " de " + reserva.getHorario() + ".";
 
         if (!reserva.isRecordatorioAlertaEnviado()) {
-            alertaService.crearAlerta(reserva.getUsuarioEmail(), reserva.getId(), mensaje);
+            alertaService.crearAlertaPush(reserva.getUsuarioEmail(), reserva.getId(), mensaje,
+                    TipoPushReserva.RECORDATORIO, inicio);
             reserva.setRecordatorioAlertaEnviado(true);
         }
         if (!reserva.isRecordatorioCorreoEnviado()

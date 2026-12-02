@@ -50,7 +50,7 @@ public class RecordatorioReservaScheduler {
             if (reserva.isRecordatorioAlertaEnviado() && reserva.isRecordatorioCorreoEnviado()) continue;
 
             try {
-                notificacionService.recordatorioParaUsuario(reserva);
+                notificacionService.recordatorioParaUsuario(reserva, inicio.atZone(ZONA_GAJA).toInstant());
                 reservaRepository.save(reserva);
             } catch (RuntimeException exception) {
                 log.error("No se pudo procesar el recordatorio de la reserva {}", reserva.getId(), exception);

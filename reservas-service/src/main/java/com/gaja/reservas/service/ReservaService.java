@@ -6,6 +6,7 @@ import com.gaja.reservas.dto.AgendaReservaResponse;
 import com.gaja.reservas.dto.ReglasReservaResponse;
 import com.gaja.reservas.dto.ActualizarReglasReservaRequest;
 import com.gaja.reservas.model.EstadoReserva;
+import com.gaja.reservas.model.TipoPushReserva;
 import com.gaja.reservas.model.Reserva;
 import com.gaja.reservas.model.ReglasReserva;
 import com.gaja.reservas.repo.ReservaRepository;
@@ -312,11 +313,8 @@ public class ReservaService {
 
         Reserva guardada = reservaRepository.save(reserva);
 
-        alertaService.crearAlerta(
-        guardada.getUsuarioEmail(),
-        guardada.getId(),
-        "Tu reserva para " + guardada.getEspacio() + " fue cancelada."
-    );
+        alertaService.crearAlertaPush(guardada.getUsuarioEmail(), guardada.getId(),
+                "Tu reserva para " + guardada.getEspacio() + " fue cancelada.", TipoPushReserva.CANCELADA);
 
         return guardada;
 
@@ -364,11 +362,9 @@ public class ReservaService {
                 : "Tu reserva para " + guardada.getEspacio()
                     + " fue rechazada. Motivo: " + guardada.getMotivoRechazo();
 
-                alertaService.crearAlerta(
-                        guardada.getUsuarioEmail(),
-                        guardada.getId(),
-                        mensaje
-        );
+        TipoPushReserva tipo = nuevoEstado == EstadoReserva.APROBADA
+                ? TipoPushReserva.APROBADA : TipoPushReserva.RECHAZADA;
+        alertaService.crearAlertaPush(guardada.getUsuarioEmail(), guardada.getId(), mensaje, tipo);
         if (notificacionService != null) {
             notificacionService.cambioEstadoParaUsuario(guardada, mensaje);
         }
@@ -402,14 +398,15 @@ public class ReservaService {
             String detalle = guardada.getMotivoBloqueo() == null
                     ? ""
                     : " Motivo: " + guardada.getMotivoBloqueo() + ".";
-            alertaService.crearAlerta(
+            alertaService.crearAlertaPush(
                     guardada.getUsuarioEmail(),
                     guardada.getId(),
                     "Tu reserva para " + guardada.getEspacio()
                             + " el " + guardada.getFecha()
                             + " de " + guardada.getHorario()
                             + " está afectada por un bloqueo de agenda." + detalle
-                            + " Revisa la notificación y contacta a administración."
+                            + " Revisa la notificación y contacta a administración.",
+                    TipoPushReserva.BLOQUEO
             );
         }
 
