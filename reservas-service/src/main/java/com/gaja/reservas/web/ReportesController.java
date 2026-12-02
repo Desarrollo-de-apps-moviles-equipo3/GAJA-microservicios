@@ -1,6 +1,7 @@
 package com.gaja.reservas.web;
 
 import com.gaja.reservas.dto.ReporteReservasResponse;
+import com.gaja.reservas.security.RequiereAdmin;
 import com.gaja.reservas.service.ReportePdfService;
 import com.gaja.reservas.service.ReportesService;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -27,6 +28,7 @@ public class ReportesController {
     }
 
     /** Ejemplo: /api/reportes/reservas?periodo=MENSUAL&fecha=2026-11-30&agrupacion=USUARIO */
+    @RequiereAdmin
     @GetMapping
     public ReporteReservasResponse obtener(
             @RequestParam(defaultValue = "MENSUAL") String periodo,
@@ -37,6 +39,7 @@ public class ReportesController {
     }
 
     /** Descarga un PDF del mismo reporte que entrega la ruta JSON. */
+    @RequiereAdmin
     @GetMapping(value = "/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> descargarPdf(
             @RequestParam(defaultValue = "MENSUAL") String periodo,
