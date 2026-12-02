@@ -27,7 +27,6 @@ class UsuarioApiTest {
     @Autowired
     MockMvc mvc;
 
-    // ---------- Ayudas ----------
 
     private ResultActions enviar(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder req,
                                  String json) throws Exception {
@@ -52,7 +51,6 @@ class UsuarioApiTest {
         return ((Number) JsonPath.read(body, "$.id")).longValue();
     }
 
-    // ---------- Login ----------
 
     @Test
     void elAdminDeLaSemillaPuedeIniciarSesionYNoSeDevuelveLaClave() throws Exception {
@@ -91,7 +89,6 @@ class UsuarioApiTest {
                 .andExpect(jsonPath("$.error", containsString("desactivado")));
     }
 
-    // ---------- Registro y aprobacion ----------
 
     @Test
     void registrarDejaElPerfilPendienteYAprobarloLoDejaEntrar() throws Exception {
@@ -186,7 +183,6 @@ class UsuarioApiTest {
         mvc.perform(patch("/api/usuarios/" + id + "/activar")).andExpect(status().isConflict());
     }
 
-    // ---------- Consulta ----------
 
     @Test
     void listaFiltrandoPorEstadoYPorRol() throws Exception {
@@ -247,7 +243,6 @@ class UsuarioApiTest {
                         contains("Club Deportivo")));
     }
 
-    // ---------- Perfil del usuario ----------
 
     @Test
     void editarLosDatosPersonalesQuedaGuardado() throws Exception {

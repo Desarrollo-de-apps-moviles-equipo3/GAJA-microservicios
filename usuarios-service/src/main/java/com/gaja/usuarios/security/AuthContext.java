@@ -4,7 +4,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-/** Para saber, dentro de un controlador, quién hace la petición y si puede tocar ciertos datos. */
 public final class AuthContext {
 
     static final String ATRIBUTO = "gaja.authUser";
@@ -35,7 +34,7 @@ public final class AuthContext {
         }
     }
 
-    /** Igual que el anterior, pero con el id del usuario. */
+    /** Solo el dueño de la cuenta o un administrador puede acceder por ID. */
     public static void exigirMismoIdOAdmin(Long id) {
         AuthUser yo = actual();
         if (!yo.esAdmin() && !yo.id().equals(id)) {

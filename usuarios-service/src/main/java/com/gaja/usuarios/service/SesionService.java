@@ -13,7 +13,6 @@ import com.gaja.usuarios.security.NoAutorizadoException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Cierre de sesión (revocación) y renovación del token. */
 @Service
 public class SesionService {
 

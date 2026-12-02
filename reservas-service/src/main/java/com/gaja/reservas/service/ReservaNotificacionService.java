@@ -9,7 +9,6 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 
-/** Reúne las alertas de la app y los correos asociados a una reserva. */
 @Service
 public class ReservaNotificacionService {
 

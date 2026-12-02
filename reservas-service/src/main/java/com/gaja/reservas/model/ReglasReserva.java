@@ -5,7 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** Configuración operativa editable desde el panel administrador. */
 @Entity
 @Table(name = "reglas_reserva")
 public class ReglasReserva {

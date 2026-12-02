@@ -54,7 +54,6 @@ class UsuarioServiceTest {
         when(usuarios.existsByEmailIgnoreCase(any())).thenReturn(false);
     }
 
-    // ---------- Ayudas ----------
 
     private Usuario usuario(long id, String email, String rol, EstadoUsuario estado) {
         Usuario u = new Usuario(email, encoder.encode("12345"), "Nombre " + id, rol, estado);
@@ -68,7 +67,6 @@ class UsuarioServiceTest {
         return new RegistroRequest(email, "abcde", "Ana Pérez", rol, "  ", null);
     }
 
-    // ---------- Login ----------
 
     @Test
     void login_correcto_devuelve_token_y_guarda_la_sesion() {
@@ -162,7 +160,6 @@ class UsuarioServiceTest {
         verify(sesiones, never()).save(any());
     }
 
-    // ---------- Alta ----------
 
     @Test
     void registrar_deja_el_perfil_pendiente_con_correo_en_minusculas_y_password_encriptada() {
@@ -210,7 +207,6 @@ class UsuarioServiceTest {
         assertEquals("Administrador", service.crearComoAdmin(registro("b@gaja.cl", "Administrador")).rol());
     }
 
-    // ---------- Consulta ----------
 
     @Test
     void listar_elige_la_consulta_segun_los_filtros() {
@@ -247,7 +243,6 @@ class UsuarioServiceTest {
         assertEquals(1L, service.obtenerPorCorreo("  cadete@gaja.cl ").id());
     }
 
-    // ---------- Edición ----------
 
     @Test
     void actualizar_limpia_los_textos_y_conserva_las_notificaciones_si_no_vienen() {
@@ -304,7 +299,6 @@ class UsuarioServiceTest {
         orden.verify(usuarios).delete(u);
     }
 
-    // ---------- Cambios de estado ----------
 
     @Test
     void aprobar_un_pendiente_lo_aprueba() {

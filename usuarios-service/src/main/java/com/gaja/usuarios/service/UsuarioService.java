@@ -36,7 +36,6 @@ public class UsuarioService {
         this.jwt = jwt;
     }
 
-    // ---------- Login ----------
 
     /**
      * 401 si el correo o la contrasena no coinciden (mismo mensaje para no dar pistas).
@@ -62,7 +61,6 @@ public class UsuarioService {
         return new LoginResponse(u.getId(), u.getEmail(), u.getNombre(), u.getRol(), u.getEstado().name(), token);
     }
 
-    // ---------- Alta ----------
 
     /** Registro publico: nunca puede crear un administrador y el perfil queda pendiente de aprobacion. */
     @Transactional
@@ -92,7 +90,6 @@ public class UsuarioService {
         return UsuarioResponse.of(usuarios.save(u));
     }
 
-    // ---------- Consulta ----------
 
     @Transactional(readOnly = true)
     public List<UsuarioResponse> listar(String estado, String rol) {
@@ -125,7 +122,6 @@ public class UsuarioService {
         return sesiones.findByUsuarioIdOrderByFechaDesc(id).stream().map(SesionResponse::of).toList();
     }
 
-    // ---------- Edicion ----------
 
     @Transactional
     public UsuarioResponse actualizar(Long id, ActualizarRequest req) {
@@ -165,7 +161,6 @@ public class UsuarioService {
         usuarios.delete(u);
     }
 
-    // ---------- Cambios de estado (los hace el administrador) ----------
 
     @Transactional
     public UsuarioResponse aprobar(Long id, String rol) {
@@ -207,7 +202,6 @@ public class UsuarioService {
         return UsuarioResponse.of(usuarios.save(u));
     }
 
-    // ---------- Utilidades ----------
 
     private Usuario buscar(Long id) {
         return usuarios.findById(id).orElseThrow(() -> new NotFoundException("Usuario no encontrado"));

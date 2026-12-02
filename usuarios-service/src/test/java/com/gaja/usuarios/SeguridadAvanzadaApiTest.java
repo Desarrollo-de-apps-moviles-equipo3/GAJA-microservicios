@@ -44,7 +44,6 @@ class SeguridadAvanzadaApiTest {
     @MockBean
     CorreoService correo;
 
-    // ---------- Ayudas ----------
 
     private String admin() {
         return "Bearer " + jwt.generar(1L, "admin@gaja.cl", "Administrador", "t-admin");
@@ -93,7 +92,6 @@ class SeguridadAvanzadaApiTest {
                 "{\"email\":\"" + email + "\",\"codigo\":\"" + codigo + "\",\"nueva\":\"" + nueva + "\"}");
     }
 
-    // ---------- Bloqueo por intentos fallidos ----------
 
     @Test
     void tras5IntentosFallidosLaCuentaQuedaBloqueadaAunqueLaClaveSeaCorrecta() throws Exception {
@@ -132,7 +130,6 @@ class SeguridadAvanzadaApiTest {
         login(inexistente, "x").andExpect(status().isTooManyRequests());
     }
 
-    // ---------- Cierre de sesión y renovación ----------
 
     @Test
     void despuesDeCerrarSesionElTokenYaNoSirve() throws Exception {
@@ -203,7 +200,6 @@ class SeguridadAvanzadaApiTest {
                 .andExpect(status().isUnauthorized());
     }
 
-    // ---------- Recuperar contraseña ----------
 
     @Test
     void recuperarLaContrasenaConElCodigoDelCorreo() throws Exception {
@@ -276,7 +272,6 @@ class SeguridadAvanzadaApiTest {
         restablecer(email, codigo, "nueva123").andExpect(status().isNoContent());
     }
 
-    // ---------- Auditoría ----------
 
     @Test
     void laAuditoriaSoloLaLeeElAdministrador() throws Exception {

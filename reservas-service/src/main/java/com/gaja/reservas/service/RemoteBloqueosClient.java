@@ -12,7 +12,6 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Cliente interno que consulta los bloqueos vigentes en espacios-service. */
 @Component
 public class RemoteBloqueosClient implements BloqueosClient {
 

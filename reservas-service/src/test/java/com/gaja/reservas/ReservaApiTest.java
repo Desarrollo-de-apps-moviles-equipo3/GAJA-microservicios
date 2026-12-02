@@ -47,7 +47,6 @@ class ReservaApiTest {
     @MockBean
     BloqueosClient bloqueosClient;
 
-    // ---------- Ayudas ----------
 
     private static LocalDate hoy() {
         return LocalDate.now(SANTIAGO);
@@ -83,7 +82,6 @@ class ReservaApiTest {
         return enviar(patch("/api/reservas/" + id + "/estado"), cuerpo);
     }
 
-    // ---------- Crear reserva ----------
 
     @Test
     void unaSolicitudValidaQuedaPendienteYGeneraUnaAlerta() throws Exception {
@@ -207,7 +205,6 @@ class ReservaApiTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // ---------- Reglas editables ----------
 
     @Test
     void lasReglasInicialesSonSieteDiasYDosHoras() throws Exception {
@@ -252,7 +249,6 @@ class ReservaApiTest {
                 .andExpect(jsonPath("$.mensaje").value("Debes cancelar con al menos 48 horas de anticipación"));
     }
 
-    // ---------- Quitar de la lista ----------
 
     @Test
     void unaReservaCanceladaSePuedeQuitarDeLaListaDelUsuario() throws Exception {
@@ -281,7 +277,6 @@ class ReservaApiTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // ---------- Consultas ----------
 
     @Test
     void listaLasReservasDeUnUsuarioYFiltraPorEstado() throws Exception {
@@ -316,7 +311,6 @@ class ReservaApiTest {
                 .andExpect(jsonPath("$", contains("10:00 - 11:00")));
     }
 
-    // ---------- Aprobar y rechazar ----------
 
     @Test
     void aprobarAvisaAlUsuario() throws Exception {
@@ -372,7 +366,6 @@ class ReservaApiTest {
         cambiarEstado(999999, "APROBADA", null).andExpect(status().isNotFound());
     }
 
-    // ---------- Cancelar ----------
 
     @Test
     void elDuenoPuedeCancelarConAnticipacion() throws Exception {
@@ -422,7 +415,6 @@ class ReservaApiTest {
                 .andExpect(jsonPath("$.mensaje").value("Solo puedes cancelar reservas pendientes o aprobadas"));
     }
 
-    // ---------- Alertas ----------
 
     @Test
     void marcarUnaAlertaComoLeidaBajaElContador() throws Exception {
@@ -453,7 +445,6 @@ class ReservaApiTest {
                 .andExpect(status().isNotFound());
     }
 
-    // ---------- Incidencias ----------
 
     private long crearIncidencia(String email, String espacio, String descripcion) throws Exception {
         String body = enviar(post("/api/incidencias"),
